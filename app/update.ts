@@ -3,7 +3,7 @@ import {lstat, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {promisify} from 'node:util';
 
-import {root} from './prepare.ts';
+import {root} from './scenes.ts';
 
 const exec = promisify(execFile);
 

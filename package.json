@@ -18,18 +18,12 @@
   },
   "dependencies": {
     "@earendil-works/pi-coding-agent": "1.10.0",
-    "@earendil-works/pi-tui": "1.10.0",
     "@xterm/headless": "6.0.0",
     "node-pty": "1.1.0",
     "opentype.js": "2.0.2"
   },
   "devDependencies": {
     "@k03mad/oxlint-config": "0.17.0",
-    "@k03mad/pi-cmd-btw": "0.1.4",
-    "@k03mad/pi-cmd-context": "0.1.4",
-    "@k03mad/pi-tool-background": "0.1.5",
-    "@k03mad/pi-ui-footer": "0.1.3",
-    "@k03mad/pi-ui-timer": "0.3.0",
     "@tsconfig/strictest": "2.0.9",
     "@types/node": "26.6.12",
     "@types/opentype.js": "1.3.10",

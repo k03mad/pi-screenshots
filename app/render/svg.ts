@@ -6,7 +6,7 @@ import type {Font, parse as parseFont} from 'opentype.js';
 const {parse}: {parse: typeof parseFont} = createRequire(import.meta.url)('opentype.js');
 
 const load = async (weight: string): Promise<Font> => {
-  const data = await readFile(new URL(`../fonts/${weight}.ttf`, import.meta.url));
+  const data = await readFile(new URL(`../../fonts/${weight}.ttf`, import.meta.url));
   return parse(Uint8Array.from(data).buffer);
 };
 

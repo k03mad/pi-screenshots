@@ -13,4 +13,10 @@ npm run update -- pi-ui-edit          # replace tracked SVGs in ../pi-ui-edit
 
 Omit repository names to target **all extensions**. Only `update` writes to sibling repositories. It stops if any target has local changes.
 
-Define shots in [app/scenes.ts](app/scenes.ts). For `pi-ui-footer`, the generator looks for [app/sessions/ui-footer.jsonl](app/sessions/ui-footer.jsonl) and [app/previews/ui-footer.ts](app/previews/ui-footer.ts). Both are optional. `pi-ui-bell` also needs `pi-ui-timer` for the active tab.
+Each extension defines its own screenshots in `demo/scene.ts`. Export an array of [scenes](app/scenes.ts), for example:
+
+```ts
+export default [{cols: 86, rows: 24, marker: 'Ready'}];
+```
+
+The generator loads `demo/session.jsonl` and `demo/preview.ts` if present. A scene can set `name` to change the default `screenshot.svg` filename or `activeTab` to show another extension’s screenshot in the foreground. Only run demos from trusted repositories.

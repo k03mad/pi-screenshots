@@ -1,85 +1,89 @@
-export interface Shot {
-  repo: string;
+import {readdir, stat} from 'node:fs/promises';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+export const root = path.dirname(import.meta.dirname);
+
+interface Scene {
   cols: number;
   rows: number;
   marker: string;
-  name?: 'before' | 'after' | 'cleanup';
+  name?: string;
   steps?: [waitFor: string, send: string][];
   model?: string;
+  status?: string[];
   project?: string;
+  branch?: string;
+  env?: Record<string, string>;
   skipExtension?: boolean;
+  hideFooter?: boolean;
+  keepUsage?: boolean;
+  trimTop?: boolean;
+  bell?: boolean;
+  activeTab?: string;
+  setup?: (paths: {home: string; agent: string; cwd: string}) => Promise<string[]> | Promise<void>;
+  normalize?: (text: string, previous: string[]) => string;
+  interact?: (screen: string[], send: (input: string) => Promise<string[]>) => Promise<void>;
 }
 
-const shots: Shot[] = [
-  {repo: 'pi-cmd-btw', cols: 86, rows: 28, marker: 'signal.aborted'},
-  {repo: 'pi-cmd-context', cols: 76, rows: 36, marker: 'auth/session.ts'},
-  {
-    repo: 'pi-config-backup',
-    cols: 69,
-    rows: 24,
-    marker: 'SKILL.md',
-    project: 'project',
-    steps: [
-      ['/backup', '\r'],
-      ['Backup created', '!unzip -Z1 ~/Backups/pi/*.zip\r'],
-    ],
-  },
-  {
-    repo: 'pi-openai-fast',
-    cols: 67,
-    rows: 10,
-    marker: 'Fast mode on',
-    model: 'openai-codex/gpt-6.3-astra',
-    steps: [['/openai-fast', '\r']],
-  },
-  {
-    repo: 'pi-session-name',
-    cols: 97,
-    rows: 21,
-    marker: 'Document the local development setup',
-    skipExtension: true,
-  },
-  {repo: 'pi-session-temp', cols: 62, rows: 16, marker: 'Session 2', steps: [['/new', '\r']]},
-  {
-    repo: 'pi-session-temp',
-    cols: 62,
-    rows: 19,
-    marker: 'Eligible',
-    name: 'cleanup',
-    steps: [['Freed 1.25 MB', '\r']],
-  },
-  {repo: 'pi-tool-background', cols: 96, rows: 29, marker: 'api/permissions.test.ts'},
-  {repo: 'pi-tool-recall', cols: 88, rows: 32, marker: '3 messages'},
-  {repo: 'pi-tool-todo', cols: 88, rows: 31, marker: 'Document the API'},
-  {repo: 'pi-tool-web', cols: 85, rows: 23, marker: 'nodejs/undici'},
-  {repo: 'pi-ui-bell', cols: 86, rows: 24, marker: 'parallel execution by default'},
-  {
-    repo: 'pi-ui-clean-copy',
-    cols: 89,
-    rows: 27,
-    marker: '--reporter=list',
-    name: 'before',
-    project: 'project',
-  },
-  {
-    repo: 'pi-ui-clean-copy',
-    cols: 89,
-    rows: 27,
-    marker: '--reporter=list',
-    name: 'after',
-    project: 'project',
-  },
-  {repo: 'pi-ui-edit', cols: 90, rows: 27, marker: 'Updated', name: 'before'},
-  {repo: 'pi-ui-edit', cols: 90, rows: 27, marker: 'Updated', name: 'after'},
-  {
-    repo: 'pi-ui-footer',
-    cols: 82,
-    rows: 23,
-    marker: '4d7h',
-    model: 'openai/gpt-6.3-astra',
-    project: 'git/storefront',
-  },
-  {repo: 'pi-ui-timer', cols: 86, rows: 24, marker: '↓ 1.2k ── 01:23', skipExtension: true},
-];
+export interface Shot extends Scene {
+  repo: string;
+  name: string;
+}
 
-export default shots;
+export default async (repos: string[]): Promise<Shot[]> => {
+  const parent = path.dirname(root);
+  const files = new Map<string, string>();
+
+  for (const entry of await readdir(parent, {withFileTypes: true})) {
+    if (entry.isDirectory() && /^pi-[a-z0-9-]+$/u.test(entry.name)) {
+      const file = path.join(parent, entry.name, 'demo/scene.ts');
+
+      const info = await stat(file, {throwIfNoEntry: false});
+
+      if (info?.isFile()) {
+        files.set(entry.name, file);
+      }
+    }
+  }
+
+  const targets = new Set(repos.length > 0 ? repos : files.keys());
+  const shots: Shot[] = [];
+
+  for (const repo of targets) {
+    const file = files.get(repo);
+
+    if (!file) {
+      throw new Error(`Unknown repository: ${repo}`);
+    }
+
+    const {default: scenes}: {default: Scene[]} = await import(pathToFileURL(file).href);
+
+    if (!Array.isArray(scenes) || scenes.length === 0) {
+      throw new Error(`Expected a non-empty array of scenes in ${file}`);
+    }
+
+    const names = new Set<string>();
+
+    for (const scene of scenes) {
+      const {name = 'screenshot', cols, rows, marker, activeTab} = scene;
+
+      if (!/^[a-z0-9-]+$/u.test(name) || names.has(name)) {
+        throw new Error(`Invalid or duplicate scene name in ${file}: ${name}`);
+      }
+
+      if (![cols, rows].every(n => Number.isInteger(n) && n > 0) || !marker) {
+        throw new Error(`Expected cols, rows and marker in ${file}: ${name}`);
+      }
+
+      names.add(name);
+      shots.push({...scene, repo, name});
+
+      if (activeTab) {
+        targets.add(activeTab);
+      }
+    }
+  }
+
+  return shots.toSorted((a, b) => a.repo.localeCompare(b.repo));
+};

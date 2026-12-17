@@ -1,11 +1,18 @@
-import {background, type Cell, type Frame} from './screen.ts';
+import {background, type Cell, type Frame} from '../terminal/snapshot.ts';
+
 import Svg from './svg.ts';
 
 const cellWidth = 12;
 const rowHeight = 29;
 const titleHeight = 48;
 
-const chrome = (svg: Svg, width: number, height: number, title: string, bell: boolean): void => {
+const chrome = (
+  svg: Svg,
+  width: number,
+  height: number,
+  title: string,
+  inactiveTab?: string,
+): void => {
   svg.box(0, 0, width, height, '1b1f25', 16);
   svg.box(0, titleHeight, width, height - titleHeight, background, 16);
   svg.box(0, titleHeight, width, 16, background);
@@ -16,14 +23,14 @@ const chrome = (svg: Svg, width: number, height: number, title: string, bell: bo
     svg.box(width - 34 + offset, 23, 2.6, 2.6, '838995', 1.3);
   }
 
-  if (bell) {
+  if (inactiveTab) {
     svg.text(124, 31, '\uF0F3', 'edba59', 18);
-    svg.text(152, 30, 'π - pi-ui-bell', 'c0c6d0', 15.3, 'Medium');
+    svg.text(152, 30, `π - ${inactiveTab}`, 'c0c6d0', 15.3, 'Medium');
     svg.box(width / 2, 9, 1, 30, '373e48');
     svg.box(width / 2 + 25, 46, width / 2 - 106, 2, '6185cc');
   }
 
-  const center = bell ? width * 0.75 - 23 : width / 2;
+  const center = inactiveTab ? width * 0.75 - 23 : width / 2;
   svg.text(center - (title.length * 15.3) / 3.25, 30, title, 'c0c6d0', 15.3, 'Medium');
   svg.box(0.65, 0.65, width - 1.3, height - 1.3, '3b3f45', 16, 1.3);
 };
@@ -85,12 +92,11 @@ const runs = (cells: Cell[]): Cell[] => {
   return result;
 };
 
-export default (repo: string, frame: Frame): string => {
+export default (repo: string, frame: Frame, activeTab?: string): string => {
   const svg = new Svg();
   const width = (frame[0]?.length ?? 0) * cellWidth + 44;
   const height = frame.length * rowHeight + titleHeight + 30;
-  const bell = repo === 'pi-ui-bell';
-  chrome(svg, width, height, `π - ${bell ? 'pi-ui-timer' : repo}`, bell);
+  chrome(svg, width, height, `π - ${activeTab ?? repo}`, activeTab ? repo : undefined);
 
   for (const [index, cells] of frame.entries()) {
     let x = 22;

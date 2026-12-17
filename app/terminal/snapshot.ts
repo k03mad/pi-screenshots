@@ -1,6 +1,6 @@
 import type {IBufferCell, Terminal} from '@xterm/headless';
 
-import type {Shot} from './scenes.ts';
+import type {Shot} from '../scenes.ts';
 
 export const background = '21252b';
 const model = 'pi-3.14159 • irrational';
@@ -45,8 +45,7 @@ const footer = (shot: Shot, line: string): Cell[] => {
 
   const left = line.slice(0, end + 6);
 
-  const usage =
-    shot.repo === 'pi-cmd-context' ? left : left.replace(/(?:[\d.]+%|\?)\/\d+k/u, '3.14%/159k');
+  const usage = shot.keepUsage ? left : left.replace(/(?:[\d.]+%|\?)\/\d+k/u, '3.14%/159k');
 
   const text = usage.padEnd(shot.cols - model.length) + model;
 
@@ -76,19 +75,8 @@ export const snapshot = (shot: Shot, term: Terminal): Frame => {
       throw new Error(`Missing row ${row}`);
     }
 
-    let text = line.translateToString(true).trimEnd();
-
-    if (shot.repo === 'pi-config-backup') {
-      text = text.replace(/pi-backup-\d{8}T\d{6}/u, 'pi-backup-20260101T120000');
-    } else if (shot.name === 'cleanup') {
-      text = text.replace(/256\.\d+ KB/u, '256.54 KB');
-    } else if (shot.repo === 'pi-session-temp') {
-      const suffix = lines.at(-2)?.includes('Session 1')
-        ? '5e7f-7692-b99c-07afe21c1fed'
-        : '81c2-7f10-a6dd-dc91be820449';
-
-      text = text.replace(/(?<=temp\/)[\da-f-]{36}/u, `019b76da-${suffix}`);
-    }
+    const raw = line.translateToString(true).trimEnd();
+    const text = shot.normalize?.(raw, lines) ?? raw;
 
     lines.push(text);
     const cells: Cell[] = [];
@@ -112,22 +100,20 @@ export const snapshot = (shot: Shot, term: Terminal): Frame => {
     throw new Error(`Unexpected frame for ${shot.repo}:\n${text}`);
   }
 
-  if (shot.repo === 'pi-session-name') {
+  if (shot.hideFooter) {
     return frame.slice(0, -1);
   }
 
-  if (shot.model) {
+  if (shot.status) {
     const status = lines.slice(-2).join(' ');
 
-    if (!['gpt-6.3-astra', 'medium', 'fast'].every(value => status.includes(value))) {
+    if (!shot.status.every(value => status.includes(value))) {
       throw new Error(`Incomplete model status: ${status}`);
     }
   } else {
     frame[frame.length - 1] = footer(shot, lines.at(-1) ?? '');
   }
 
-  // Keep one blank row above the centered context overlay.
-  return shot.repo === 'pi-cmd-context'
-    ? frame.slice(Math.max(0, lines.findIndex(Boolean) - 1))
-    : frame;
+  // keep one blank row above the overlay
+  return shot.trimTop ? frame.slice(Math.max(0, lines.findIndex(Boolean) - 1)) : frame;
 };

@@ -5,9 +5,10 @@ import path from 'node:path';
 import xterm, {type Terminal} from '@xterm/headless';
 import pty, {type IPty} from 'node-pty';
 
+import type {Shot} from '../scenes.ts';
+
 import prepare from './prepare.ts';
-import type {Shot} from './scenes.ts';
-import {snapshot, type Frame} from './screen.ts';
+import {snapshot, type Frame} from './snapshot.ts';
 
 const lines = (term: Terminal): string[] => {
   const {active} = term.buffer;
@@ -16,21 +17,6 @@ const lines = (term: Terminal): string[] => {
     {length: term.rows},
     (_, row) => active.getLine(active.viewportY + row)?.translateToString(true) ?? '',
   );
-};
-
-const select = (screen: string[], marker: string): string => {
-  const start = 'npm run test:e2e';
-  const first = screen.findIndex(line => line.includes(start));
-  const last = screen.findIndex(line => line.includes(marker));
-  const x = screen[first]?.indexOf(start);
-  const end = screen[last]?.indexOf(marker);
-
-  if (x === undefined || end === undefined || last <= first) {
-    throw new Error('Expected a wrapped command');
-  }
-
-  const target = `${end + marker.length};${last + 1}`;
-  return `\u001B[<0;${x + 1};${first + 1}M\u001B[<32;${target}M\u001B[<0;${target}m`;
 };
 
 const run = async (shot: Shot, proc: IPty, term: Terminal, chunks: string[]): Promise<Frame> => {
@@ -81,21 +67,12 @@ const run = async (shot: Shot, proc: IPty, term: Terminal, chunks: string[]): Pr
 
   const screen = await wait(shot.marker);
 
-  if (shot.repo === 'pi-ui-clean-copy') {
-    proc.write(select(screen, shot.marker));
-    const editor = await wait(shot.marker, true);
+  await shot.interact?.(screen, input => {
+    proc.write(input);
+    return wait(shot.marker, true);
+  });
 
-    const pasted = editor
-      .slice(-6)
-      .filter(line => line.includes('--'))
-      .join('\n');
-
-    if (pasted.includes('│') !== (shot.name === 'before')) {
-      throw new Error(`Unexpected selection: ${pasted}`);
-    }
-  }
-
-  if (shot.repo === 'pi-ui-bell' && !rang) {
+  if (shot.bell && !rang) {
     throw new Error('No terminal bell');
   }
 
