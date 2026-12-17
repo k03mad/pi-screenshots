@@ -42,6 +42,12 @@ export default class Svg {
     );
   }
 
+  public image(x: number, y: number, width: number, height: number, png: string): void {
+    this.body.push(
+      `<image x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="none" xlink:href="data:image/png;base64,${png}"/>`,
+    );
+  }
+
   public line(d: string, color: string, width = 1.5): void {
     this.body.push(`<path d="${d}" stroke="#${color}" stroke-width="${width}" fill="none"/>`);
   }

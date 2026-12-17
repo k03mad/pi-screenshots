@@ -2,11 +2,16 @@ import type {IBufferCell, Terminal} from '@xterm/headless';
 
 import type {Shot} from '../scenes.ts';
 
+import {placeholder} from './kitty.ts';
+
+export const cellWidth = 12;
+export const rowHeight = 29;
 export const background = '21252b';
 const model = 'pi-3.14159 • irrational';
 
 export interface Cell {
   text: string;
+  image?: string;
   fg: string;
   bg: string;
   bold: boolean;
@@ -18,7 +23,7 @@ export type Frame = Cell[][];
 
 const hex = (rgb: number): string => rgb.toString(16).padStart(6, '0');
 
-const read = (cell: IBufferCell): Cell => {
+const read = (cell: IBufferCell, text: string): Cell => {
   if (cell.isFgPalette() || cell.isBgPalette() || cell.getWidth() !== 1) {
     throw new Error(`Expected single-width truecolor cells, got ${cell.getChars()}`);
   }
@@ -27,7 +32,7 @@ const read = (cell: IBufferCell): Cell => {
   const bg = cell.isBgRGB() ? hex(cell.getBgColor()) : background;
 
   return {
-    text: cell.getChars() || ' ',
+    text,
     fg: cell.isInverse() ? bg : fg,
     bg: cell.isInverse() ? fg : bg,
     bold: Boolean(cell.isBold()),
@@ -63,7 +68,7 @@ const footer = (shot: Shot, line: string): Cell[] => {
   }));
 };
 
-export const snapshot = (shot: Shot, term: Terminal): Frame => {
+export const snapshot = (shot: Shot, term: Terminal, images: Map<number, string>): Frame => {
   const {active} = term.buffer;
   const frame: Frame = [];
   const lines: string[] = [];
@@ -75,7 +80,7 @@ export const snapshot = (shot: Shot, term: Terminal): Frame => {
       throw new Error(`Missing row ${row}`);
     }
 
-    const raw = line.translateToString(true).trimEnd();
+    const raw = line.translateToString(true).replaceAll(placeholder, ' ').trimEnd();
     const text = shot.normalize?.(raw, lines) ?? raw;
 
     lines.push(text);
@@ -88,7 +93,19 @@ export const snapshot = (shot: Shot, term: Terminal): Frame => {
         throw new Error(`Missing cell ${column}, ${row}`);
       }
 
-      cells.push({...read(cell), text: text[column] ?? ' '});
+      const value = read(cell, text[column] ?? ' ');
+
+      if (cell.getChars() === placeholder) {
+        const image = images.get(cell.getFgColor());
+
+        if (!image) {
+          throw new Error(`Missing Kitty image at ${column}, ${row}`);
+        }
+
+        value.image = image;
+      }
+
+      cells.push(value);
     }
 
     frame.push(cells);

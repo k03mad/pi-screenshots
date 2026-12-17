@@ -20,3 +20,5 @@ export default [{cols: 86, rows: 24, marker: 'Ready'}];
 ```
 
 The generator loads `demo/session.jsonl` and `demo/preview.ts` if present. A scene can set `name` to change the default `screenshot.svg` filename or `activeTab` to show another extension’s screenshot in the foreground. Only run demos from trusted repositories.
+
+Set `env: {PI_IMAGE_PROTOCOL: 'kitty'}` to capture single-cell Kitty graphics (Unicode placeholders with zlib-compressed RGBA images).

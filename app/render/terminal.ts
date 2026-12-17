@@ -1,9 +1,7 @@
-import {background, type Cell, type Frame} from '../terminal/snapshot.ts';
+import {background, cellWidth, rowHeight, type Cell, type Frame} from '../terminal/snapshot.ts';
 
 import Svg from './svg.ts';
 
-const cellWidth = 12;
-const rowHeight = 29;
 const titleHeight = 48;
 
 const chrome = (
@@ -44,6 +42,11 @@ const draw = (svg: Svg, start: number, y: number, run: Cell): void => {
     svg.box(x, y, width, rowHeight, bg);
   }
 
+  if (run.image) {
+    svg.image(x, y, cellWidth, rowHeight, run.image);
+    return;
+  }
+
   if (underline) {
     svg.box(x, y + 24, width, 1, fg);
   }
@@ -77,6 +80,8 @@ const runs = (cells: Cell[]): Cell[] => {
 
     if (
       last &&
+      !last.image &&
+      !cell.image &&
       last.fg === cell.fg &&
       last.bg === cell.bg &&
       last.bold === cell.bold &&

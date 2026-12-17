@@ -7,8 +7,9 @@ import pty, {type IPty} from 'node-pty';
 
 import type {Shot} from '../scenes.ts';
 
+import {images} from './kitty.ts';
 import prepare from './prepare.ts';
-import {snapshot, type Frame} from './snapshot.ts';
+import {cellWidth, rowHeight, snapshot, type Frame} from './snapshot.ts';
 
 const lines = (term: Terminal): string[] => {
   const {active} = term.buffer;
@@ -21,6 +22,15 @@ const lines = (term: Terminal): string[] => {
 
 const run = async (shot: Shot, proc: IPty, term: Terminal, chunks: string[]): Promise<Frame> => {
   let rang = false;
+
+  term.parser.registerCsiHandler({final: 't'}, ([query]) => {
+    if (query !== 16) {
+      return false;
+    }
+
+    proc.write(`\u001B[6;${rowHeight};${cellWidth}t`);
+    return true;
+  });
 
   term.onBell(() => {
     rang = true;
@@ -76,7 +86,7 @@ const run = async (shot: Shot, proc: IPty, term: Terminal, chunks: string[]): Pr
     throw new Error('No terminal bell');
   }
 
-  return snapshot(shot, term);
+  return snapshot(shot, term, images(chunks.join('')));
 };
 
 export default async (shot: Shot, log?: string): Promise<Frame> => {
@@ -85,7 +95,14 @@ export default async (shot: Shot, log?: string): Promise<Frame> => {
   await mkdir(base, {recursive: true});
   const home = await mkdtemp(path.join(await realpath(base), 'pi-demo.'));
   const {cols, rows} = shot;
-  const term = new xterm.Terminal({cols, rows, allowProposedApi: true});
+
+  const term = new xterm.Terminal({
+    cols,
+    rows,
+    allowProposedApi: true,
+    windowOptions: {getCellSizePixels: true},
+  });
+
   // Ignore OSC 8 destinations so xterm does not underline local file links.
   term.parser.registerOscHandler(8, () => true);
   const chunks: string[] = [];
