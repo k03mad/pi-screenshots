@@ -79,7 +79,7 @@ const shots: Shot[] = [
     model: 'openai/gpt-6.3-astra',
     project: 'git/storefront',
   },
-  {repo: 'pi-ui-timer', cols: 86, rows: 24, marker: '01:23', skipExtension: true},
+  {repo: 'pi-ui-timer', cols: 86, rows: 24, marker: '↓ 1.2k ── 01:23', skipExtension: true},
 ];
 
 export default shots;
