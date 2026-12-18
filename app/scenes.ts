@@ -5,8 +5,8 @@ import {pathToFileURL} from 'node:url';
 export const root = path.dirname(import.meta.dirname);
 
 interface Scene {
-  cols: number;
-  rows: number;
+  cols?: number;
+  rows?: number;
   marker: string;
   name?: string;
   steps?: [waitFor: string, send: string][];
@@ -27,6 +27,8 @@ interface Scene {
 }
 
 export interface Shot extends Scene {
+  cols: number;
+  rows: number;
   repo: string;
   name: string;
 }
@@ -66,18 +68,18 @@ export default async (repos: string[]): Promise<Shot[]> => {
     const names = new Set<string>();
 
     for (const scene of scenes) {
-      const {name = 'screenshot', cols, rows, marker, activeTab} = scene;
+      const {name = 'screenshot', cols = 100, rows = 22, marker, activeTab} = scene;
 
       if (!/^[a-z0-9-]+$/u.test(name) || names.has(name)) {
         throw new Error(`Invalid or duplicate scene name in ${file}: ${name}`);
       }
 
       if (![cols, rows].every(n => Number.isInteger(n) && n > 0) || !marker) {
-        throw new Error(`Expected cols, rows and marker in ${file}: ${name}`);
+        throw new Error(`Expected positive integer dimensions and a marker in ${file}: ${name}`);
       }
 
       names.add(name);
-      shots.push({...scene, repo, name});
+      shots.push({...scene, repo, name, cols, rows});
 
       if (activeTab) {
         targets.add(activeTab);

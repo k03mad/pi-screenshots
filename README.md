@@ -16,8 +16,10 @@ Omit repository names to target **all extensions**. Only `update` writes to sibl
 Each extension defines its own screenshots in `demo/scene.ts`. Export an array of [scenes](app/scenes.ts), for example:
 
 ```ts
-export default [{cols: 86, rows: 24, marker: 'Ready'}];
+export default [{marker: 'Ready'}];
 ```
+
+The terminal defaults to 100 columns × 22 rows. Override `rows` for shorter or taller demos. Keep `cols` at the default for consistent text size across READMEs.
 
 The generator loads `demo/session.jsonl` and `demo/preview.ts` if present. A scene can set `name` to change the default `screenshot.svg` filename or `activeTab` to show another extension’s screenshot in the foreground. Only run demos from trusted repositories.
 
