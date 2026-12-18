@@ -51,10 +51,12 @@ const draw = (svg: Svg, start: number, y: number, run: Cell): void => {
     svg.box(x, y + 24, width, 1, fg);
   }
 
-  for (const [part] of text.matchAll(/─+|━+|[│┌┐└┘├┤┬┴┼╭╮╯╰▸▾]|[^─━│┌┐└┘├┤┬┴┼╭╮╯╰▸▾]+/gu)) {
+  for (const [part] of text.matchAll(/─+|━+|[│┌┐└┘├┤┬┴┼╭╮╯╰▸▾↻]|[^─━│┌┐└┘├┤┬┴┼╭╮╯╰▸▾↻]+/gu)) {
     if (part.startsWith('─') || part.startsWith('━')) {
       const thickness = part.startsWith('━') ? 3.1 : 1.55;
       svg.box(x, y + 15 - thickness / 2, part.length * cellWidth, thickness, fg);
+    } else if (part === '↻') {
+      svg.line(`M${x + 10} ${y + 17}a4.5 4.5 0 1 1 0-4h-3.5m3.5 0v-3.5`, fg);
     } else if (part === '▸' || part === '▾') {
       svg.text(x, y + 19, part === '▸' ? '▶' : '▼', fg, 15);
     } else if ('│┌┐└┘├┤┬┴┼╭╮╯╰'.includes(part)) {
