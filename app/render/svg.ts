@@ -57,7 +57,7 @@ export default class Svg {
     y: number,
     text: string,
     color: string,
-    size = 19.5,
+    size: number,
     weight: keyof typeof fonts = 'Retina',
     dim = false,
   ): void {
