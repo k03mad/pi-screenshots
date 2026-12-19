@@ -22,6 +22,12 @@ export default class Svg {
   private readonly paths = new Map<string, string>();
   private readonly body: string[] = [];
 
+  public translate(x: number, draw: () => void): void {
+    this.body.push(`<g transform="translate(${x} 0)">`);
+    draw();
+    this.body.push('</g>');
+  }
+
   public box(
     x: number,
     y: number,
@@ -94,9 +100,11 @@ export default class Svg {
     }
   }
 
-  public render(width: number, height: number): string {
+  public render(width: number, height: number, displayWidth: number): string {
+    const displayHeight = round((height * displayWidth) / width);
+
     return [
-      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${displayWidth}" height="${displayHeight}" viewBox="0 0 ${width} ${height}">`,
       '<defs>',
       ...this.paths.values(),
       '</defs>',

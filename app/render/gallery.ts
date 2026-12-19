@@ -19,7 +19,7 @@ export default (files: string[]): string => {
   button { background: none; color: inherit; padding: 9px 14px; border: 1px solid #838c9966; border-radius: 10px; cursor: pointer }
   a { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; text-decoration: none; color: inherit }
   a:hover { color: #629cff }
-  img { margin: auto; width: 100%; height: auto }
+  img { margin: auto; max-width: 100%; height: auto }
   strong { font: 500 14px ui-monospace, monospace }
 </style>
 <header><h1>Pi · ${files.length} screenshots</h1><button onclick="document.body.classList.toggle('light')">Switch background</button></header>

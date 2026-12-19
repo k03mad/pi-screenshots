@@ -23,4 +23,10 @@ The terminal defaults to 100 columns × 22 rows. Override `rows` for shorter or 
 
 The generator loads `demo/session.jsonl` and `demo/preview.ts` if present. A scene can set `name` to change the default `screenshot.svg` filename or `activeTab` to show another extension’s screenshot in the foreground. Only run demos from trusted repositories.
 
-Set `env: {PI_IMAGE_PROTOCOL: 'kitty'}` to capture single-cell Kitty graphics (Unicode placeholders with zlib-compressed RGBA images).
+For a side-by-side comparison, `before` overrides the scene on the left. The right side uses the original scene. Override `interact` if the expected result differs without the extension.
+
+```ts
+export default [{marker: 'edit retry.ts', before: {skipExtension: true}}];
+```
+
+Set `env: {PI_IMAGE_PROTOCOL: 'kitty'}` to capture single-cell Kitty graphics.

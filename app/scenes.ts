@@ -16,6 +16,7 @@ interface Scene {
   branch?: string;
   env?: Record<string, string>;
   skipExtension?: boolean;
+  before?: Pick<Scene, 'skipExtension' | 'interact'>;
   hideFooter?: boolean;
   keepUsage?: boolean;
   trimTop?: boolean;

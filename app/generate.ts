@@ -19,7 +19,7 @@ export default async (
     throw new Error('Use npm run update to write to sibling repositories');
   }
 
-  const frames = new Map<string, Frame>();
+  const frames = new Map<string, {frame: Frame; before: Frame | undefined}>();
   const images = new Map<string, string>();
 
   if (logs) {
@@ -30,8 +30,14 @@ export default async (
     const {repo, name} = shot;
     await realpath(path.join(root, '..', repo, 'index.ts'));
     console.log(`Capture ${repo}/${name}`);
-    const log = logs ? path.join(output, 'logs', `${repo}-${name}.ansi`) : undefined;
-    frames.set(`${repo}/${name}`, await capture(shot, log));
+
+    const log = (suffix = ''): string | undefined =>
+      logs ? path.join(output, 'logs', `${repo}-${name}${suffix}.ansi`) : undefined;
+
+    const before = shot.before && (await capture({...shot, ...shot.before}, log('-before')));
+    const frame = await capture(shot, log());
+
+    frames.set(`${repo}/${name}`, {frame, before});
   }
 
   for (const {repo, name, activeTab} of shots) {
@@ -40,13 +46,13 @@ export default async (
     }
 
     const id = `${repo}/${name}`;
-    const frame = frames.get(activeTab ? `${activeTab}/screenshot` : id);
+    const captured = frames.get(activeTab ? `${activeTab}/screenshot` : id);
 
-    if (!frame) {
+    if (!captured) {
       throw new Error(`Missing active tab for ${id}`);
     }
 
-    images.set(`${id}.svg`, render(repo, frame, activeTab));
+    images.set(`${id}.svg`, render(repo, captured.frame, activeTab, captured.before));
   }
 
   for (const [file, svg] of images) {
