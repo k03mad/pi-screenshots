@@ -123,7 +123,7 @@ export default (repo: string, frame: Frame, activeTab?: string, before?: Frame):
   if (!before) {
     chrome(svg, width, height, repo, activeTab);
     drawFrame(svg, frame);
-    return svg.render(width, height, 500);
+    return svg.render(width, height, 600);
   }
 
   const offset = width + 24;
@@ -138,5 +138,5 @@ export default (repo: string, frame: Frame, activeTab?: string, before?: Frame):
     drawFrame(svg, frame);
   });
 
-  return svg.render(offset + width, height, 800);
+  return svg.render(offset + width, height, 850);
 };
