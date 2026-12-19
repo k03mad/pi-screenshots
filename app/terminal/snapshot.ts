@@ -42,19 +42,19 @@ const read = (cell: IBufferCell, text: string): Cell => {
 };
 
 const footer = (shot: Shot, line: string): Cell[] => {
-  const end = line.indexOf('(auto)');
+  // the model ends at the chat edge; a second column may follow after a gap
+  const status = /^(.*?\(auto\)) +\S+(?: \S+)*/u.exec(line);
 
-  if (end === -1) {
+  if (!status?.[1]) {
     throw new Error(`Unexpected status: ${line}`);
   }
 
-  const left = line.slice(0, end + 6);
-
+  const width = status[0].length;
+  const left = status[1];
   const usage = shot.keepUsage ? left : left.replace(/(?:[\d.]+%|\?)\/\d+k/u, '3.14%/159k');
+  const text = usage.padEnd(width - model.length) + model;
 
-  const text = usage.padEnd(shot.cols - model.length) + model;
-
-  if (text.length > shot.cols) {
+  if (text.length > width) {
     throw new Error(`Status too wide: ${text}`);
   }
 
@@ -128,7 +128,8 @@ export const snapshot = (shot: Shot, term: Terminal, images: Map<number, string>
       throw new Error(`Incomplete model status: ${status}`);
     }
   } else {
-    frame[frame.length - 1] = footer(shot, lines.at(-1) ?? '');
+    const cells = footer(shot, lines.at(-1) ?? '');
+    frame.at(-1)?.splice(0, cells.length, ...cells);
   }
 
   // keep one blank row above the overlay
