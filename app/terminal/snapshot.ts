@@ -23,9 +23,12 @@ export type Frame = Cell[][];
 
 const hex = (rgb: number): string => rgb.toString(16).padStart(6, '0');
 
-const read = (cell: IBufferCell, text: string): Cell => {
-  if (cell.isFgPalette() || cell.isBgPalette() || cell.getWidth() !== 1) {
-    throw new Error(`Expected single-width truecolor cells, got ${cell.getChars()}`);
+const read = (cell: IBufferCell): Cell => {
+  const hidden = cell.isInvisible();
+  const text = hidden ? ' ' : cell.getChars() || ' ';
+
+  if (cell.isFgPalette() || cell.isBgPalette() || (!hidden && cell.getWidth() !== 1)) {
+    throw new Error(`Expected single-width truecolor cells, got ${text}`);
   }
 
   const fg = cell.isFgRGB() ? hex(cell.getFgColor()) : 'dee0e1';
@@ -80,11 +83,8 @@ export const snapshot = (shot: Shot, term: Terminal, images: Map<number, string>
       throw new Error(`Missing row ${row}`);
     }
 
-    const raw = line.translateToString(true).replaceAll(placeholder, ' ').trimEnd();
-    const text = shot.normalize?.(raw, lines) ?? raw;
-
-    lines.push(text);
     const cells: Cell[] = [];
+    let raw = '';
 
     for (let column = 0; column < shot.cols; column++) {
       const cell = line.getCell(column);
@@ -93,21 +93,33 @@ export const snapshot = (shot: Shot, term: Terminal, images: Map<number, string>
         throw new Error(`Missing cell ${column}, ${row}`);
       }
 
-      const value = read(cell, text[column] ?? ' ');
+      const value = read(cell);
 
-      if (cell.getChars() === placeholder) {
+      if (value.text === placeholder) {
         const image = images.get(cell.getFgColor());
 
         if (!image) {
           throw new Error(`Missing Kitty image at ${column}, ${row}`);
         }
 
+        value.text = ' ';
         value.image = image;
       }
 
+      raw += value.text;
       cells.push(value);
     }
 
+    raw = raw.trimEnd();
+    const text = shot.normalize?.(raw, lines) ?? raw;
+
+    if (text !== raw) {
+      for (const [column, cell] of cells.entries()) {
+        cell.text = text[column] ?? ' ';
+      }
+    }
+
+    lines.push(text);
     frame.push(cells);
   }
 
