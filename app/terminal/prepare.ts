@@ -53,7 +53,6 @@ export default async (shot: Shot, home: string): Promise<Launch> => {
   await writeFile(path.join(agent, 'settings.json'), JSON.stringify(settings));
 
   const args = [
-    path.join(root, 'node_modules/.bin/pi'),
     '--offline',
     '--model',
     model,

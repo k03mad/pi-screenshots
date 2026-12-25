@@ -109,7 +109,7 @@ export default async (shot: Shot, log?: string): Promise<Frame> => {
 
   try {
     const {cwd, env, args} = await prepare(shot, home);
-    const proc = pty.spawn(process.execPath, args, {cwd, env, cols, rows, name: 'xterm-256color'});
+    const proc = pty.spawn('pi', args, {cwd, env, cols, rows, name: 'xterm-256color'});
     let exited = false;
 
     const stopped = new Promise<void>(resolve => {

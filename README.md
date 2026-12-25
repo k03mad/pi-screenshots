@@ -2,7 +2,7 @@
 
 Generate SVG screenshots of Pi extensions from offline terminal sessions.
 
-On macOS or Linux, use Node.js 26, Git and `unzip`. Clone this project next to the `pi-*` repositories you want to capture and install their dependencies.
+On macOS or Linux, use Node.js 26, Git, `unzip` and `pi` on your `PATH`. Clone this project next to the `pi-*` repositories you want to capture and install their dependencies.
 
 ```bash
 npm i
