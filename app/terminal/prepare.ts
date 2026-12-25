@@ -61,7 +61,7 @@ export default async (shot: Shot, home: string): Promise<Launch> => {
     'medium',
     '--no-extensions',
     '--no-mcp',
-    '--no-approve',
+    '--approve',
     '--no-skills',
     '--no-context-files',
     '--no-prompt-templates',
