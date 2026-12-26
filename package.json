@@ -13,6 +13,7 @@
     "preview": "node app/index.ts --preview",
     "update": "node app/index.ts --update",
     "lint": "oxlint && oxfmt -c node_modules/@k03mad/oxlint-config/.oxfmtrc.json --check && tsc",
+    "test": "node --config-file --test",
     "postinstall": "node -e \"const fs=require('node:fs'); if(process.platform==='darwin') for(const file of fs.globSync('node_modules/node-pty/prebuilds/darwin-*/spawn-helper')) fs.chmodSync(file,0o755);\"",
     "prepare": "husky || true"
   },
