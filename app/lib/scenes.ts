@@ -2,7 +2,7 @@ import {readdir, stat} from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-export const root = path.dirname(import.meta.dirname);
+export const root = path.resolve(import.meta.dirname, '../..');
 
 interface Scene {
   cols?: number;

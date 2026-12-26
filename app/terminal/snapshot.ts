@@ -1,6 +1,6 @@
 import type {IBufferCell, Terminal} from '@xterm/headless';
 
-import type {Shot} from '../scenes.ts';
+import type {Shot} from '../lib/scenes.ts';
 
 import {placeholder} from './kitty.ts';
 

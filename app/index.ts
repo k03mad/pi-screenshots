@@ -3,8 +3,8 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseArgs, promisify} from 'node:util';
 
-import generate from './app/generate.ts';
-import update from './app/update.ts';
+import generate from './lib/generate.ts';
+import update from './lib/update.ts';
 
 const {values, positionals} = parseArgs({
   allowPositionals: true,

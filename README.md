@@ -13,7 +13,7 @@ npm run update -- pi-ui-edit          # replace tracked SVGs in ../pi-ui-edit
 
 Omit repository names to target **all extensions**. Only `update` writes to sibling repositories. It stops if any target has local changes.
 
-Each extension defines its own screenshots in `demo/scene.ts`. Export an array of [scenes](app/scenes.ts), for example:
+Each extension defines its own screenshots in `demo/scene.ts`. Export an array of [scenes](app/lib/scenes.ts), for example:
 
 ```ts
 export default [{marker: 'Ready'}];

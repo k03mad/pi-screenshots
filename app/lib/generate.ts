@@ -1,11 +1,12 @@
 import {mkdir, realpath, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
-import gallery from './render/gallery.ts';
-import render from './render/terminal.ts';
+import gallery from '../render/gallery.ts';
+import render from '../render/terminal.ts';
+import capture from '../terminal/capture.ts';
+import type {Frame} from '../terminal/snapshot.ts';
+
 import scenes, {root} from './scenes.ts';
-import capture from './terminal/capture.ts';
-import type {Frame} from './terminal/snapshot.ts';
 
 export default async (
   repos: string[],
@@ -28,7 +29,7 @@ export default async (
 
   for (const shot of shots) {
     const {repo, name} = shot;
-    await realpath(path.join(root, '..', repo, 'index.ts'));
+    await realpath(path.join(root, '..', repo, 'app/index.ts'));
     console.log(`Capture ${repo}/${name}`);
 
     const log = (suffix = ''): string | undefined =>

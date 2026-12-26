@@ -5,7 +5,7 @@ import path from 'node:path';
 import xterm, {type Terminal} from '@xterm/headless';
 import pty, {type IPty} from 'node-pty';
 
-import type {Shot} from '../scenes.ts';
+import type {Shot} from '../lib/scenes.ts';
 
 import {images} from './kitty.ts';
 import prepare from './prepare.ts';

@@ -3,7 +3,7 @@ import {mkdir, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {promisify} from 'node:util';
 
-import {root, type Shot} from '../scenes.ts';
+import {root, type Shot} from '../lib/scenes.ts';
 
 interface Launch {
   args: string[];
@@ -77,7 +77,7 @@ export default async (shot: Shot, home: string): Promise<Launch> => {
   }
 
   if (!shot.skipExtension) {
-    args.push('-e', path.join(plugin, 'index.ts'));
+    args.push('-e', path.join(plugin, 'app/index.ts'));
   }
 
   if (await stat(preview, {throwIfNoEntry: false})) {
