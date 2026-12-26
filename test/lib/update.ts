@@ -11,8 +11,21 @@ import {root} from '../../app/lib/scenes.ts';
 test('preflights all changed targets before writing, skipping identical files and refusing non-files', async t => {
   let dirty = true;
 
-  const exec = t.mock.fn((program: string, args: string[]) => {
+  let tracked = true;
+
+  const exec = t.mock.fn((program: string, args: string[], {cwd}: {cwd: string}) => {
     assert.equal(program, 'git');
+    assert.equal(cwd, path.join(root, '..', 'pi-test'));
+
+    if (
+      !tracked &&
+      args[0] === 'ls-files' &&
+      args.at(-1) === 'b.svg' &&
+      args.includes('--error-unmatch')
+    ) {
+      throw new Error('untracked b.svg');
+    }
+
     return {stdout: dirty && args[0] === 'status' && args.at(-1) === 'b.svg' ? ' M b.svg' : ''};
   });
 
@@ -57,6 +70,10 @@ test('preflights all changed targets before writing, skipping identical files an
   const write = mocks.at(-1);
   assert.equal(write?.mock.callCount(), 0);
   dirty = false;
+  tracked = false;
+  await assert.rejects(update(changes), /untracked b\.svg/u);
+  assert.equal(write?.mock.callCount(), 0);
+  tracked = true;
   await update(changes);
 
   assert.deepEqual(
